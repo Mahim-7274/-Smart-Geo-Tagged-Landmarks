@@ -1,0 +1,71 @@
+================================================================================
+SMART GEO-TAGGED LANDMARKS — ASSIGNMENT PRESENTATION & VIVA SCRIPT
+Student Key: 22299351
+Tech Stack: Kotlin, Jetpack Compose (Material 3), Room DB, Retrofit 2, WorkManager, osmdroid OpenStreetMap, FusedLocationProvider
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: INTRODUCTION & WHAT I BUILT
+--------------------------------------------------------------------------------
+"Hello! In this project, I developed a native Android application called Smart Geo-Tagged Landmarks using Kotlin and Jetpack Compose.
+
+The app allows users to explore, visit, and add geo-tagged landmarks across Bangladesh, connected to a live REST API backend using my Student Key 22299351.
+
+In MainActivity.kt, I built a clean Bottom Navigation layout with a top app bar ('Smart Landmarks' + 'Refresh' button) that connects 4 core screens:
+
+1. Map View: An interactive OpenStreetMap displaying landmark pins colored according to their scores.
+2. Landmarks List: A filterable, sortable list showing landmark details, scores, visit counts, average distances, and images.
+3. Activity Log: A real-time audit log of all landmark visit attempts with timestamps, GPS coordinates, and status badges.
+4. Add/View Landmark: A form to create new landmarks with automatic GPS location fetching and image upload."
+
+
+--------------------------------------------------------------------------------
+PART 2: KEY ARCHITECTURE & IMPORTANT CODE FILES
+--------------------------------------------------------------------------------
+"Now let me explain how the application works under the hood and the key files I implemented:
+
+A. Local Storage & Database (AppDatabase.java, LandmarkDao.java, VisitDao.java)
+In AppDatabase.java, LandmarkDao.java, and VisitDao.java, I created a local Room Database (smart_geo_landmarks.db). This provides an offline-first Single Source of Truth. All UI screens observe live Flow streams from Room so the app functions seamlessly even when offline.
+
+B. Network Layer (ApiService.kt & RetrofitClient.kt)
+In ApiService.kt, I defined Retrofit endpoints for get_landmarks, visit_landmark, get_job_status, @Multipart create_landmark, and delete_landmark. Every request automatically appends my Student Key 22299351.
+
+C. Background Sync Worker (VisitSyncWorker.kt)
+In VisitSyncWorker.kt, I implemented an Android WorkManager worker. When a user clicks 'Visit Landmark', the worker handles the 2-step async workflow:
+  1. Sends visit_landmark to get a job_id.
+  2. Periodically polls get_job_status in the background until completed, then saves the calculated distance into Room.
+  3. If offline, visits are queued as QUEUED_OFFLINE and automatically drained when internet is restored.
+
+D. Repository Orchestrator (LandmarkRepository.kt)
+In LandmarkRepository.kt, I orchestrated Room database updates with Retrofit network operations."
+
+
+--------------------------------------------------------------------------------
+PART 3: SCREEN-BY-SCREEN BREAKDOWN & FILES
+--------------------------------------------------------------------------------
+"Here is how each screen functions:
+
+1. Map Screen (MapViewScreen.kt): Uses osmdroid OpenStreetMap centered on Bangladesh with score-tinted markers (Red < 30, Orange 30-70, Green > 70) and popup detail cards.
+2. Landmarks List Screen (LandmarksListScreen.kt): Features a real-time search box, a minimum score slider, an ascending/descending score sort toggle, and soft-delete buttons.
+3. Activity Log Screen (ActivityScreen.kt): Displays recent visit logs with timestamps, user GPS coordinates, calculated distances, and status badges (Queued, Pending, Completed).
+4. Add/View Screen (AddLandmarkScreen.kt): Includes an 'Auto-Fetch Current Location' button powered by FusedLocationProviderClient, a gallery photo picker, and @Multipart landmark creation."
+
+
+--------------------------------------------------------------------------------
+PART 4: SUMMARY & CONCLUSION
+--------------------------------------------------------------------------------
+"In summary, I built a complete, production-ready, offline-first Android application that combines Room caching, WorkManager background polling, Retrofit networking with Student Key 22299351, and OpenStreetMap visualization. Thank you!"
+
+================================================================================
+CHEAT SHEET: 8 KEY FILES TO MENTION
+================================================================================
+1. MainActivity.kt          -> App Scaffold, Top Bar, Bottom Bar, Permission handling.
+2. MapViewScreen.kt         -> OpenStreetMap osmdroid view with score-tinted markers.
+3. LandmarksListScreen.kt   -> Filterable list with Search, Score Slider, and Sorting.
+4. AddLandmarkScreen.kt     -> Landmark creation form with GPS auto-fetch & Photo picker.
+5. ActivityScreen.kt        -> Visit history log with status badges & calculated distances.
+6. LandmarkRepository.kt    -> Single Source of Truth repository for Room DB & Retrofit.
+7. VisitSyncWorker.kt       -> WorkManager background async polling & offline queueing.
+8. ApiService.kt            -> Retrofit REST API endpoints using Student Key 22299351.
+9. AppDatabase.java         -> Room SQLite database with offline seed fallback.
+================================================================================
