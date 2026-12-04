@@ -1,54 +1,49 @@
 package com.example.labmidexam_smartgeo.util
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Location
-import com.google.android.gms.location.FusedLocationProviderClient
+import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
-class LocationHelper(context: Context) {
+class LocationHelper(private val context: Context) {
 
-    private val fusedLocationClient: FusedLocationProviderClient =
-        LocationServices.getFusedLocationProviderClient(context)
+    private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
 
-    // Default location (Dhaka, Bangladesh)
-    val defaultLat = 23.8103
-    val defaultLon = 90.4125
+    suspend fun getCurrentLocation(): Location? = suspendCancellableCoroutine { continuation ->
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            if (continuation.isActive) continuation.resume(null)
+            return@suspendCancellableCoroutine
+        }
 
-    @SuppressLint("MissingPermission")
-    suspend fun getCurrentLocation(): Pair<Double, Double> {
-        return suspendCancellableCoroutine { continuation ->
-            val cancellationTokenSource = CancellationTokenSource()
+        val cancellationTokenSource = CancellationTokenSource()
 
-            fusedLocationClient.getCurrentLocation(
-                Priority.PRIORITY_HIGH_ACCURACY,
-                cancellationTokenSource.token
-            ).addOnSuccessListener { location: Location? ->
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cancellationTokenSource.token)
+            .addOnSuccessListener { location ->
                 if (location != null) {
-                    continuation.resume(Pair(location.latitude, location.longitude))
+                    if (continuation.isActive) continuation.resume(location)
                 } else {
-                    // Fallback to last known location or default
-                    fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc ->
-                        if (lastLoc != null) {
-                            continuation.resume(Pair(lastLoc.latitude, lastLoc.longitude))
-                        } else {
-                            continuation.resume(Pair(defaultLat, defaultLon))
+                    fusedLocationClient.lastLocation
+                        .addOnSuccessListener { lastLoc ->
+                            if (continuation.isActive) continuation.resume(lastLoc)
                         }
-                    }.addOnFailureListener {
-                        continuation.resume(Pair(defaultLat, defaultLon))
-                    }
+                        .addOnFailureListener {
+                            if (continuation.isActive) continuation.resume(null)
+                        }
                 }
-            }.addOnFailureListener {
-                continuation.resume(Pair(defaultLat, defaultLon))
+            }
+            .addOnFailureListener {
+                if (continuation.isActive) continuation.resume(null)
             }
 
-            continuation.invokeOnCancellation {
-                cancellationTokenSource.cancel()
-            }
+        continuation.invokeOnCancellation {
+            cancellationTokenSource.cancel()
         }
     }
 }
